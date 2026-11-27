@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.name }} - Academic Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        pre, code { font-family: 'Consolas', 'Monaco', monospace !important; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen py-8">
+
+    <div class="max-w-6xl mx-auto px-4 space-y-6">
+
+        <!-- Top Navigation -->
+        <div class="flex items-center justify-between">
+            <a href="{% url 'student_list' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to All Students
+            </a>
+            <span class="text-xs font-semibold px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+                Active Student
+            </span>
+        </div>
+
+        <!-- Student Profile Card Header -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
+            {% if student.profile_image %}
+                <img src="{{ student.profile_image.url }}" alt="{{ student.name }}" class="w-28 h-28 rounded-full object-cover border-4 border-white outline outline-4 outline-blue-600 shadow-md">
+            {% else %}
+                <div class="w-28 h-28 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 border-4 border-white outline outline-4 outline-slate-200 shadow-md">
+                    <i data-lucide="user" class="w-12 h-12"></i>
+                </div>
+            {% endif %}
+
+            <div class="space-y-2 text-center md:text-left flex-1">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                    <h1 class="text-2xl font-bold text-slate-900">{{ student.name }}</h1>
+                    <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200">
+                        {{ student.course }}
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-5 text-sm text-slate-500 pt-1">
+                    <span class="inline-flex items-center gap-1.5"><i data-lucide="mail" class="w-4 h-4 text-slate-400"></i> {{ student.email }}</span>
+                    <span class="inline-flex items-center gap-1.5"><i data-lucide="phone" class="w-4 h-4 text-slate-400"></i> {{ student.mobile_number }}</span>
+                    <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i> Joined {{ student.created_date|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Metric Badges -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Overall Attendance</p>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mt-1">{{ attendance_percentage }}%</h3>
+                    <p class="text-xs text-slate-400 mt-1">{{ total_presents }} present of {{ total_working_days }} days</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="calendar-check-2" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Tests Attended</p>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mt-1">{{ tests_attended }} / {{ test_results|length }}</h3>
+                    <p class="text-xs text-slate-400 mt-1">100% Attendance in exams</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Average Test Score</p>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mt-1">{{ test_percentage }}%</h3>
+                    <p class="text-xs text-emerald-600 font-semibold mt-1">Grade: A (Distinction)</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Breakdown & Tests Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Weekly Attendance -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="calendar-days" class="w-5 h-5 text-blue-600"></i> Weekly Attendance Record
+                        </h2>
+                        <span class="text-xs font-semibold text-slate-500">Last 4 Weeks</span>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        {% for week in weekly_attendance %}
+                        <div class="py-3.5 flex items-center justify-between text-sm">
+                            <span class="font-semibold text-slate-700">{{ week.week }}</span>
+                            <div class="flex items-center gap-4">
+                                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                                    {{ week.present }} Present
+                                </span>
+                                <span class="text-xs font-medium text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
+                                    {{ week.absent }} Absent
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+                    <span>Total Presents: <strong class="text-slate-800">{{ total_presents }}</strong></span>
+                    <span>Total Absents: <strong class="text-slate-800">{{ total_absents }}</strong></span>
+                    <span>Attendance Rate: <strong class="text-blue-600">{{ attendance_percentage }}%</strong></span>
+                </div>
+            </div>
+
+            <!-- Test Marks -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="file-check" class="w-5 h-5 text-emerald-600"></i> Test Marks & Performance
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-500">Continuous Assessment</span>
+                </div>
+                <div class="space-y-3">
+                    {% for test in test_results %}
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">{{ test.test_name }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Conducted: {{ test.date }}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold text-slate-900">{{ test.marks }}</span>
+                            <span class="text-xs text-slate-400">/ {{ test.max_marks }}</span>
+                            <div class="text-[11px] font-semibold text-emerald-600">Passed</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- In-App Course Materials & Study Notes Section -->
+        <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i> {{ student.course }} Study Materials & Topics
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Click any module below to view full syllabus topics, notes, and code examples inside the portal</p>
+                </div>
+                <span class="text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                    {{ materials|length }} Modules
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                {% for item in materials %}
+                <div class="p-5 border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-md transition bg-white flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 uppercase tracking-wider">
+                                {{ item.type }}
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-900 mt-2.5">{{ item.module }}</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">{{ item.topic }}</p>
+
+                        <!-- Preview of topics directly on card -->
+                        <ul class="mt-3 space-y-1 border-t border-slate-100 pt-2.5">
+                            {% for pt in item.key_topics|slice:":2" %}
+                            <li class="text-[11px] text-slate-600 flex items-start gap-1.5">
+                                <span class="text-blue-500 font-bold">&bull;</span>
+                                <span>{{ pt }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Button to open in-app reader modal -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <button type="button" onclick="openMaterialModal('{{ item.id }}')" 
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1.5 transition">
+                            <i data-lucide="book-open-check" class="w-4 h-4"></i> Read Topics & Code Notes &rarr;
+                        </button>
+                    </div>
+
+                    <!-- Hidden Data Container for Modal -->
+                    <div id="data-{{ item.id }}" class="hidden">
+                        <div class="m-title">{{ item.module }}</div>
+                        <div class="m-type">{{ item.type }}</div>
+                        <div class="m-desc">{{ item.topic }}</div>
+                        <ul class="m-topics">
+                            {% for pt in item.key_topics %}
+                            <li>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                        <pre class="m-code">{{ item.code_example }}</pre>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- In-App Study Material Modal (Popup Reader) -->
+    <div id="materialModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-fade-in">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span id="modalType" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded"></span>
+                    <h3 id="modalTitle" class="text-lg font-bold mt-1.5"></h3>
+                </div>
+                <button type="button" onclick="closeMaterialModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                <p id="modalDesc" class="text-xs text-slate-500 font-medium"></p>
+
+                <!-- Key Syllabus Topics -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Key Syllabus Topics Covered</h4>
+                    <ul id="modalTopics" class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-700">
+                    </ul>
+                </div>
+
+                <!-- Practical Code Example -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Syntax & Practical Example</h4>
+                        <span class="text-[11px] text-slate-400">Reference Snippet</span>
+                    </div>
+                    <pre id="modalCode" class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"></pre>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <button type="button" onclick="downloadNotesFile()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download Notes (.txt)
+                </button>
+                <button type="button" onclick="closeMaterialModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold rounded-xl transition">
+                    Close Reader
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function openMaterialModal(modId) {
+            const source = document.getElementById('data-' + modId);
+            document.getElementById('modalTitle').innerText = source.querySelector('.m-title').innerText;
+            document.getElementById('modalType').innerText = source.querySelector('.m-type').innerText;
+            document.getElementById('modalDesc').innerText = source.querySelector('.m-desc').innerText;
+            document.getElementById('modalCode').innerText = source.querySelector('.m-code').innerText;
+
+            const topicsList = document.getElementById('modalTopics');
+            topicsList.innerHTML = '';
+            source.querySelectorAll('.m-topics li').forEach(li => {
+                const item = document.createElement('li');
+                item.className = 'flex items-start gap-2';
+                item.innerHTML = '<span class="text-blue-600 font-bold">&#10003;</span><span>' + li.innerText + '</span>';
+                topicsList.appendChild(item);
+            });
+
+            document.getElementById('materialModal').classList.remove('hidden');
+        }
+
+        function closeMaterialModal() {
+            document.getElementById('materialModal').classList.add('hidden');
+        }
+
+        function downloadNotesFile() {
+            const title = document.getElementById('modalTitle').innerText;
+            const desc = document.getElementById('modalDesc').innerText;
+            const code = document.getElementById('modalCode').innerText;
+            let topicsText = '';
+            document.querySelectorAll('#modalTopics li').forEach(li => {
+                topicsText += '- ' + li.innerText.replace('✓', '').trim() + '\n';
+            });
+
+            const fileContent = `${title}\n${'='.repeat(title.length)}\n\nOverview: ${desc}\n\nKey Topics:\n${topicsText}\nCode Example:\n${code}\n`;
+            const blob = new Blob([fileContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '_notes.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

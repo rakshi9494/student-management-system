@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Courses - Student Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF Library for Instant Client-Side PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        pre, code { font-family: 'Consolas', 'Monaco', monospace !important; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen py-8">
+
+    <div class="max-w-7xl mx-auto px-6 space-y-6">
+
+        <!-- Top Navigation -->
+        <div class="flex items-center justify-between">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Dashboard
+            </a>
+            <div class="text-xs text-slate-600 font-medium bg-white px-3.5 py-1.5 rounded-full border border-slate-200 shadow-sm">
+                Total Enrolled Students: <strong class="text-slate-900">{{ total_active }}</strong>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-7 text-white shadow-sm flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm border border-white/20">
+                    <i data-lucide="book-marked" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Course Directory, Syllabus & Study PDFs</h1>
+                    <p class="text-xs text-blue-100 mt-1">Inspect topic explanations, code examples, enrolled rosters, and download course PDFs</p>
+                </div>
+            </div>
+            <span class="hidden sm:inline-block px-3.5 py-1.5 bg-white/15 rounded-xl text-xs font-semibold border border-white/20">
+                3 Active Tracks
+            </span>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {% for c in courses %}
+            <div id="{{ c.id }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:shadow-md hover:border-slate-300 transition">
+                <div>
+                    <!-- Header: Code & Duration -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md border {{ c.badge_color }}">
+                            {{ c.code }}
+                        </span>
+                        <span class="text-xs font-semibold text-slate-400 inline-flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> {{ c.duration }}
+                        </span>
+                    </div>
+
+                    <h2 class="course-title text-base font-bold text-slate-900 tracking-tight">{{ c.name }}</h2>
+                    <p class="course-desc text-xs text-slate-500 mt-1.5 leading-relaxed">{{ c.description }}</p>
+
+                    <!-- Registered Students Section -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Registered Students</p>
+                            <span class="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                                {{ c.students_count }} Enrolled
+                            </span>
+                        </div>
+
+                        {% if c.students %}
+                            <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                                {% for s in c.students %}
+                                <a href="{% url 'student_detail' s.pk %}" 
+                                   class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition group">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        {% if s.profile_image %}
+                                            <img src="{{ s.profile_image.url }}" alt="{{ s.name }}" class="w-7 h-7 rounded-full object-cover border border-white shadow-sm shrink-0">
+                                        {% else %}
+                                            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+                                                {{ s.name|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="truncate">
+                                            <p class="text-xs font-bold text-slate-800 group-hover:text-blue-700 truncate">{{ s.name }}</p>
+                                            <p class="text-[10px] text-slate-400 truncate">{{ s.email }}</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-blue-600 shrink-0 ml-2">
+                                        View &rarr;
+                                    </span>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center">
+                                <p class="text-xs text-slate-400">No students enrolled yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Curriculum Modules with Explanations & Examples -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Topics & Code Examples</p>
+                            <span class="text-[10px] text-slate-400">Click to inspect</span>
+                        </div>
+
+                        {% for mod in c.modules %}
+                        <div class="module-item border border-slate-200/80 rounded-xl p-3 bg-slate-50/50 hover:bg-white hover:border-blue-300 transition">
+                            <button type="button" onclick="toggleTopicDetails(this)" 
+                                    class="w-full flex items-center justify-between text-left text-xs font-bold text-slate-800 hover:text-blue-600">
+                                <span class="mod-title">{{ mod.title }}</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform"></i>
+                            </button>
+
+                            <!-- Expandable Explanation & Code Example -->
+                            <div class="topic-body hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5">
+                                <p class="mod-exp text-xs text-slate-600 leading-relaxed">{{ mod.explanation }}</p>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Code Example:</span>
+                                    <pre class="mod-code bg-slate-900 text-emerald-400 p-3 rounded-lg text-[11px] overflow-x-auto leading-relaxed">{{ mod.example }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Card Footer: Download Course PDF & Enroll -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button type="button" onclick="downloadCoursePDF('{{ c.id }}', '{{ c.code }}', '{{ c.duration }}')" 
+                            class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download Course PDF
+                    </button>
+
+                    <a href="{% url 'register_student' %}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 inline-flex items-center gap-1">
+                        + Enroll
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Expand/Collapse Topic Explanation & Example inside the card
+        function toggleTopicDetails(btn) {
+            const body = btn.nextElementSibling;
+            const icon = btn.querySelector('svg');
+            body.classList.toggle('hidden');
+            if (body.classList.contains('hidden')) {
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Generate and Download a Formatted Course Syllabus PDF
+        function downloadCoursePDF(cardId, courseCode, duration) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const card = document.getElementById(cardId);
+
+            const courseTitle = card.querySelector('.course-title').innerText;
+            const courseDesc = card.querySelector('.course-desc').innerText;
+
+            let y = 20;
+
+            // Header Banner
+            doc.setFillColor(37, 99, 235);
+            doc.rect(0, 0, 210, 32, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text(courseTitle, 14, 15);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Course Code: ${courseCode}   |   Duration: ${duration}   |   Student Management System`, 14, 24);
+
+            y = 42;
+
+            // Course Overview
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Course Overview:', 14, y);
+            y += 6;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            const splitDesc = doc.splitTextToSize(courseDesc, 180);
+            doc.text(splitDesc, 14, y);
+            y += (splitDesc.length * 5) + 8;
+
+            // Modules, Explanations & Code Examples
+            const modules = card.querySelectorAll('.module-item');
+            modules.forEach((mod) => {
+                const modTitle = mod.querySelector('.mod-title').innerText;
+                const modExp = mod.querySelector('.mod-exp').innerText;
+                const modCode = mod.querySelector('.mod-code').innerText;
+
+                if (y > 240) {
+                    doc.addPage();
+                    y = 20;
+                }
+
+                // Module Title
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(29, 78, 216);
+                doc.text(modTitle, 14, y);
+                y += 6;
+
+                // Explanation
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(51, 65, 85);
+                const splitExp = doc.splitTextToSize(modExp, 180);
+                doc.text(splitExp, 14, y);
+                y += (splitExp.length * 4.5) + 4;
+
+                // Code Block Box
+                const codeLines = doc.splitTextToSize(modCode, 174);
+                const boxHeight = (codeLines.length * 4.2) + 6;
+                if (y + boxHeight > 280) {
+                    doc.addPage();
+                    y = 20;
+                }
+
+                doc.setFillColor(241, 245, 249);
+                doc.rect(14, y - 3, 182, boxHeight, 'F');
+                doc.setFont('courier', 'normal');
+                doc.setFontSize(8.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(codeLines, 17, y + 2);
+
+                y += boxHeight + 8;
+            });
+
+            const filename = courseTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '_syllabus.pdf';
+            doc.save(filename);
+        }
+    </script>
+</body>
+</html>

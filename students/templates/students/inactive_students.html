@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inactive Students - Student Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen py-8">
+
+    <div class="max-w-5xl mx-auto px-6 space-y-6">
+
+        <!-- Top Navigation -->
+        <div class="flex items-center justify-between">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Dashboard
+            </a>
+            <a href="{% url 'student_list' %}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm transition">
+                View Active Roster &rarr;
+            </a>
+        </div>
+
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-rose-600 to-pink-700 rounded-2xl p-7 text-white shadow-sm flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm border border-white/20">
+                    <i data-lucide="user-x" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Inactive & Removed Students</h1>
+                    <p class="text-xs text-rose-100 mt-1">Students marked inactive or removed from active courses</p>
+                </div>
+            </div>
+            <span class="px-3.5 py-1.5 bg-white/15 rounded-xl text-xs font-bold border border-white/20">
+                {{ students|length }} Inactive
+            </span>
+        </div>
+
+        <!-- Students List -->
+        <div class="space-y-3">
+            {% if students %}
+                {% for s in students %}
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-rose-300 transition">
+                    <div class="flex items-center gap-4">
+                        {% if s.profile_image %}
+                            <img src="{{ s.profile_image.url }}" alt="{{ s.name }}" class="w-14 h-14 rounded-full object-cover border-2 border-slate-200 grayscale opacity-80">
+                        {% else %}
+                            <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg border border-rose-200">
+                                {{ s.name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="text-base font-bold text-slate-900">{{ s.name }}</h3>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                                    Inactive
+                                </span>
+                                <span class="text-xs font-semibold text-slate-500">
+                                    {{ s.course }}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-1">
+                                <span class="inline-flex items-center gap-1"><i data-lucide="mail" class="w-3.5 h-3.5"></i> {{ s.email }}</span>
+                                <span class="inline-flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> {{ s.mobile_number }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions: Restore or View Profile -->
+                    <div class="flex items-center gap-2.5">
+                        <a href="{% url 'student_detail' s.pk %}" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                            View Details
+                        </a>
+                        <a href="{% url 'restore_student' s.pk %}" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restore Active
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">No Inactive Students</h3>
+                    <p class="text-xs text-slate-500">All registered students are currently active.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

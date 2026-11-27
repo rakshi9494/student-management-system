@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUTM Admin Panel - Add & View Students</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background-color: #343a40;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+
+        .top-navbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+            width: 230px;
+        }
+
+        .top-navbar .brand i {
+            color: #f39c12;
+            font-size: 1.3rem;
+        }
+
+        .top-navbar .toggle-btn {
+            color: #c2c7d0;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #1877f2 0%, #0d6efd 100%);
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            color: #fff;
+            padding-top: 15px;
+            z-index: 1020;
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 10px;
+        }
+
+        .user-panel .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-panel span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.92rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-menu li a i.menu-icon {
+            width: 28px;
+            font-size: 1.05rem;
+        }
+
+        .nav-menu li a:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .nav-menu li.active a {
+            background-color: #20c997;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Content Layout */
+        .content-wrapper {
+            margin-left: 250px;
+            margin-top: 56px;
+            padding: 24px 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .content-header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .breadcrumb {
+            margin: 0;
+            font-size: 0.85rem;
+        }
+
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        /* Cards */
+        .admin-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid #dee2e6;
+            margin-bottom: 30px;
+        }
+
+        .admin-card-header {
+            background-color: #343a40;
+            color: #fff;
+            padding: 12px 20px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-card-header.header-removed {
+            background-color: #475569;
+        }
+
+        .admin-card-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: #334155;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .form-control {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-submit {
+            background-color: #007bff;
+            border-color: #007bff;
+            color: #fff;
+            padding: 10px 26px;
+            font-weight: 600;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .btn-submit:hover {
+            background-color: #0069d9;
+        }
+
+        /* List Items */
+        .student-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .student-row-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .student-row-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+            border-color: #93c5fd;
+        }
+
+        .student-row-card.removed {
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            opacity: 0.9;
+        }
+
+        .student-profile-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffffff;
+            outline: 2px solid #3b82f6;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+
+        .avatar-circle.avatar-muted {
+            filter: grayscale(80%);
+            outline-color: #94a3b8;
+        }
+
+        .avatar-circle-placeholder {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .student-details h5 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+
+        .badge-course {
+            background-color: #eff6ff;
+            color: #2563eb;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid #bfdbfe;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .badge-removed {
+            background-color: #fee2e2;
+            color: #dc2626;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid #fecaca;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .student-contact-text {
+            display: flex;
+            gap: 18px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .btn-action-del {
+            background-color: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s ease;
+        }
+
+        .btn-action-del:hover {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .btn-action-restore {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s ease;
+        }
+
+        .btn-action-restore:hover {
+            background-color: #059669;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+        <a href="{% url 'dashboard' %}" class="brand">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>CUTM Admin Panel</span>
+        </a>
+        <div class="toggle-btn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="user-panel">
+            <div class="avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <span>Admin</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li>
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-house menu-icon"></i>
+                    <span>Home</span>
+                </a>
+            </li>
+            <li class="active">
+                <a href="{% url 'register_student' %}">
+                    <i class="fa-solid fa-user-plus menu-icon"></i>
+                    <span>Add Student</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'student_list' %}">
+                    <i class="fa-solid fa-table-cells menu-icon"></i>
+                    <span>Manage Student</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-wrapper">
+        <div class="content-header">
+            <h1>Add & Manage Students</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Add Student</li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- 1. Add Student Form -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <span>Add Student Form</span>
+            </div>
+            <div class="admin-card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}">Student Name:</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}">Email:</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.mobile_number.id_for_label }}">Mobile Number:</label>
+                        {{ form.mobile_number }}
+                        {{ form.mobile_number.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.course.id_for_label }}">Course:</label>
+                        {{ form.course }}
+                        {{ form.course.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.profile_image.id_for_label }}">Profile pic:</label>
+                        {{ form.profile_image }}
+                        {{ form.profile_image.errors }}
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-submit">Save Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. Active Students Section -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <span>Active Students ({{ active_students|length }})</span>
+            </div>
+            <div class="admin-card-body">
+                <div class="student-list-container">
+                    {% for student in active_students %}
+                    <div class="student-row-card">
+                        <div class="student-profile-left">
+                            {% if student.profile_image %}
+                                <img src="{{ student.profile_image.url }}" alt="{{ student.name }}" class="avatar-circle">
+                            {% else %}
+                                <div class="avatar-circle-placeholder">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                            {% endif %}
+
+                            <div class="student-details">
+                                <h5>{{ student.name }}</h5>
+                                <span class="badge-course"><i class="fa-solid fa-graduation-cap me-1"></i> {{ student.course }}</span>
+                                <div class="student-contact-text">
+                                    <span><i class="fa-regular fa-envelope me-1"></i> {{ student.email }}</span>
+                                    <span><i class="fa-solid fa-phone me-1"></i> {{ student.mobile_number }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <a href="{% url 'register_student' %}?remove_id={{ student.pk }}" 
+                               class="btn-action-del" 
+                               onclick="return confirm('Remove {{ student.name }} from active list?');">
+                                <i class="fa-solid fa-user-minus"></i> Remove
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-3 text-muted">
+                        <p class="mb-0">No active students found.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Removed Students Section -->
+        <div class="admin-card">
+            <div class="admin-card-header header-removed">
+                <span><i class="fa-solid fa-trash-can me-2"></i> Removed Students ({{ removed_students|length }})</span>
+            </div>
+            <div class="admin-card-body">
+                <div class="student-list-container">
+                    {% for student in removed_students %}
+                    <div class="student-row-card removed">
+                        <div class="student-profile-left">
+                            {% if student.profile_image %}
+                                <img src="{{ student.profile_image.url }}" alt="{{ student.name }}" class="avatar-circle avatar-muted">
+                            {% else %}
+                                <div class="avatar-circle-placeholder">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                            {% endif %}
+
+                            <div class="student-details">
+                                <h5 class="text-muted"><del>{{ student.name }}</del></h5>
+                                <span class="badge-removed"><i class="fa-solid fa-ban me-1"></i> Removed</span>
+                                <div class="student-contact-text text-muted">
+                                    <span><i class="fa-regular fa-envelope me-1"></i> {{ student.email }}</span>
+                                    <span><i class="fa-solid fa-phone me-1"></i> {{ student.mobile_number }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <a href="{% url 'register_student' %}?restore_id={{ student.pk }}" class="btn-action-restore">
+                                <i class="fa-solid fa-rotate-left"></i> Restore
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-3 text-muted">
+                        <p class="mb-0">No removed students.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>
